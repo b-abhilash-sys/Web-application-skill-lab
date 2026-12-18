@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Random team name generator with themes, vibes, shortlist and copy buttons.">
+<title>Random Team Name Generator</title>
+<style>
+  :root{
+    --bg:#F1F3F9;
+    --ink:#0F1322;
+    --muted:#5D6680;
+    --card:#FFFFFF;
+    --line:#DFE3F0;
+    --panel:#F6F7FC;
+    --violet:#4B36FF;
+    --violet-dark:#3A26E0;
+    --violet-soft:#EDEBFF;
+    --lime:#C9F24B;
+    --pink:#E5347E;
+    --pink-soft:#FFE4EA;
+    --mint:#0E9F6E;
+    --mint-soft:#E0F6EC;
+    --radius:20px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 480px at 8% -8%, #E5E1FF 0%, rgba(229,225,255,0) 62%),
+      radial-gradient(760px 420px at 98% 2%, #FFF1D8 0%, rgba(255,241,216,0) 58%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:22px 16px 56px;
+  }
+  body.no-scroll{overflow:hidden}
+  .wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+  /* ---------- header ---------- */
+  .top{display:flex;flex-direction:column;gap:10px}
+  .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);background:rgba(255,255,255,.75);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px
+  }
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--violet);display:inline-block}
+  .favbtn{
+    display:inline-flex;align-items:center;gap:8px;
+    font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:9px 14px;cursor:pointer;box-shadow:0 1px 2px rgba(15,19,34,.05);
+    transition:border-color .15s, transform .15s, box-shadow .15s
+  }
+  .favbtn:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .favbtn svg{width:16px;height:16px;fill:var(--pink);stroke:var(--pink);stroke-width:1.5}
+  .favbtn .count{
+    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    display:inline-grid;place-items:center;background:var(--violet-soft);color:var(--violet);
+    font-size:12px;font-weight:800;font-variant-numeric:tabular-nums
+  }
+  h1{
+    margin:0;font-size:clamp(30px,7.4vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:850;
+    overflow-wrap:anywhere
+  }
+  h1 .hl{position:relative;white-space:nowrap}
+  h1 .hl::after{
+    content:"";position:absolute;left:-2px;right:-2px;bottom:.04em;height:.3em;
+    background:var(--lime);z-index:-1;border-radius:4px;transform:rotate(-.6deg)
+  }
+  .sub{margin:0;color:var(--muted);font-size:14.5px;max-width:60ch}
+
+  /* ---------- control panel ---------- */
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:26px;
+    padding:18px;display:flex;flex-direction:column;gap:16px;
+    box-shadow:0 1px 2px rgba(15,19,34,.04), 0 24px 50px -40px rgba(15,19,34,.55)
+  }
+  .block{display:flex;flex-direction:column;gap:9px;min-width:0}
+  .btitle{
+    font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:8px
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:10px 15px;cursor:pointer;
+    transition:border-color .15s, background .15s, color .15s, transform .12s
+  }
+  .chip:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .chip .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+
+  .custom{
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:0 14px;height:48px;transition:border-color .15s, box-shadow .15s, background .15s
+  }
+  .custom:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft);background:#fff}
+  .custom.active{border-color:var(--violet);background:var(--violet-soft)}
+  .custom svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;flex:0 0 auto}
+  .custom input{
+    border:0;background:transparent;outline:0;font:inherit;font-size:14.5px;font-weight:550;
+    width:100%;height:100%;color:var(--ink)
+  }
+  .custom input::placeholder{color:#98A0B8}
+
+  .vibes{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:3px}
+  .vibes button{
+    flex:1;font:inherit;font-size:13.5px;font-weight:650;color:var(--muted);
+    border:0;background:transparent;border-radius:10px;padding:10px 6px;cursor:pointer;
+    transition:background .15s, color .15s, box-shadow .15s;line-height:1.15
+  }
+  .vibes button:hover{color:var(--ink)}
+  .vibes button[aria-pressed="true"]{
+    background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,19,34,.14), 0 0 0 1px rgba(15,19,34,.04)
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .field label{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .field label span{font-weight:600;letter-spacing:.02em;text-transform:none;color:#8E97B0}
+  .field input{
+    height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);
+    font:inherit;font-size:14.5px;font-weight:550;color:var(--ink);padding:0 14px;width:100%;
+    outline:0;transition:border-color .15s, box-shadow .15s, background .15s
+  }
+  .field input:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft);background:#fff}
+  .field input::placeholder{color:#98A0B8}
+  .field input[type=number]::-webkit-outer-spin-button,
+  .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:2px}
+  .btn{
+    font:inherit;font-size:14.5px;font-weight:750;border-radius:14px;cursor:pointer;
+    padding:14px 22px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    transition:transform .12s, box-shadow .15s, background .15s, border-color .15s
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--ink)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.6;cursor:progress;transform:none}
+  .btn.primary{
+    background:var(--violet);border-color:var(--violet);color:#fff;
+    box-shadow:0 10px 22px -12px rgba(75,54,255,.85);flex:1 1 200px
+  }
+  .btn.primary:hover{background:var(--violet-dark);border-color:var(--violet-dark)}
+  .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn.primary svg{stroke:#fff}
+
+  /* ---------- output ---------- */
+  .output{display:flex;flex-direction:column;gap:12px}
+  .output-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}
+  .summary{font-size:12.5px;font-weight:650;color:var(--muted)}
+  .summary b{color:var(--ink);font-weight:750}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:600px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (min-width:940px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px} }
+
+  /* ---------- name cards ---------- */
+  .namecard{
+    position:relative;overflow:hidden;
+    background:linear-gradient(180deg, var(--soft, #EDEBFF) 0%, #fff 46%);
+    border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;
+    display:flex;flex-direction:column;gap:10px;min-height:176px;
+    box-shadow:0 1px 2px rgba(15,19,34,.05);
+    transition:transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s, border-color .18s;
+    animation:pop .34s cubic-bezier(.2,.8,.3,1.15) both
+  }
+  .namecard::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--violet))
+  }
+  .namecard:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent,var(--violet));
+    box-shadow:0 18px 34px -22px rgba(15,19,34,.55)
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)} to{opacity:1;transform:none}}
+
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .emoji-badge{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    font-size:22px;line-height:1;background:#fff;
+    border:1px solid rgba(15,19,34,.08);box-shadow:0 4px 10px -6px rgba(15,19,34,.3)
+  }
+  .emoji-badge.sm{width:36px;height:36px;border-radius:11px;font-size:18px;flex:0 0 auto}
+
+  .heart{
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:#AFB6CA;cursor:pointer;display:grid;place-items:center;
+    transition:transform .12s, background .15s, color .15s, border-color .15s
+  }
+  .heart svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .heart:hover{transform:scale(1.08);color:var(--pink);border-color:var(--pink)}
+  .heart[aria-pressed="true"]{background:var(--pink-soft);border-color:#FFC2D4;color:var(--pink)}
+  .heart[aria-pressed="true"] svg{fill:currentColor}
+  .heart:active{transform:scale(.94)}
+
+  .name{
+    margin:0;font-size:clamp(20px,4.6vw,23px);font-weight:800;letter-spacing:-.02em;line-height:1.12;
+    overflow-wrap:anywhere
+  }
+  .tag{margin:0;font-size:13px;color:var(--muted);line-height:1.4;flex:1}
+
+  .card-foot{display:flex;margin-top:2px}
+  .copy{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font:inherit;font-size:13px;font-weight:700;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px;cursor:pointer;
+    transition:background .15s, border-color .15s, color .15s, transform .12s
+  }
+  .copy svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .copy:hover{border-color:var(--accent,var(--violet));color:var(--accent,var(--violet))}
+  .copy:active{transform:scale(.98)}
+  .copy.copied{background:var(--mint-soft);border-color:#A9E4CC;color:var(--mint)}
+
+  /* ---------- skeletons ---------- */
+  .sk-card{
+    background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;
+    display:flex;flex-direction:column;gap:12px;min-height:176px
+  }
+  .sk{background:linear-gradient(90deg,#ECEFF7 25%,#F8F9FD 37%,#ECEFF7 63%);background-size:400% 100%;
+      animation:shimmer 1.35s ease infinite;border-radius:8px}
+  .sk.badge{width:44px;height:44px;border-radius:14px}
+  .sk.title{height:22px;width:72%}
+  .sk.tag{height:12px;width:92%}
+  .sk.tag.short{width:60%}
+  .sk.btn{height:36px;width:100%;border-radius:11px;margin-top:auto}
+  @keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+
+  /* ---------- drawer ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(15,19,34,.45);opacity:0;pointer-events:none;
+    transition:opacity .22s ease;z-index:40;backdrop-filter:blur(2px)
+  }
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:min(390px,92vw);z-index:50;
+    background:#fff;display:flex;flex-direction:column;
+    transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    box-shadow:-24px 0 60px -34px rgba(15,19,34,.55)
+  }
+  .drawer.open{transform:none}
+  .drawer-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:20px 20px 14px;border-bottom:1px solid var(--line)
+  }
+  .drawer-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+  .drawer-head h2 .count{
+    min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--violet-soft);color:var(--violet);
+    font-size:12.5px;font-weight:800;display:inline-grid;place-items:center
+  }
+  .closebtn{
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;
+    display:grid;place-items:center;color:var(--ink);font-size:18px;line-height:1
+  }
+  .closebtn:hover{border-color:var(--ink)}
+  .favlist{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .fav-row{
+    display:flex;align-items:center;gap:10px;padding:10px 10px;
+    border:1px solid var(--line);border-radius:14px;background:#fff
+  }
+  .fav-row:hover{border-color:#C9CEE0}
+  .fav-info{min-width:0;flex:1}
+  .fav-name{font-size:14.5px;font-weight:750;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .fav-tag{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{
+    width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:#fff;
+    cursor:pointer;display:grid;place-items:center;color:var(--muted);
+    transition:border-color .15s, color .15s, background .15s
+  }
+  .icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .icon-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .icon-btn.rm:hover{border-color:var(--pink);color:var(--pink);background:var(--pink-soft)}
+  .icon-btn.copied{background:var(--mint-soft);border-color:#A9E4CC;color:var(--mint)}
+  .fav-empty{
+    margin:auto;text-align:center;color:var(--muted);font-size:13.5px;padding:30px 18px;display:flex;flex-direction:column;gap:8px;align-items:center
+  }
+  .fav-empty .big{font-size:30px}
+  .drawer-foot{padding:14px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .clearfav{
+    font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);
+    border-radius:11px;padding:10px 14px;cursor:pointer;transition:color .15s, border-color .15s
+  }
+  .clearfav:hover:not(:disabled){color:var(--pink);border-color:var(--pink)}
+  .clearfav:disabled{opacity:.45;cursor:default}
+  .drawer-foot .hint{font-size:12px;color:var(--muted)}
+
+  @media (max-width:560px){
+    .drawer{top:auto;bottom:0;left:0;right:0;width:auto;height:72vh;border-radius:22px 22px 0 0;transform:translateY(105%)}
+    .drawer.open{transform:none}
+    .drawer-head{padding:16px 18px 12px}
+    .drawer-head::before{
+      content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+      width:42px;height:5px;border-radius:999px;background:var(--line)
+    }
+    .drawer-foot .hint{display:none}
+  }
+  @media (min-width:760px){
+    body{padding:34px 24px 68px}
+    .panel{padding:22px 22px 24px}
+    .grid2{grid-template-columns:1fr 1fr;gap:14px}
+    .actions{gap:12px}
+  }
+  @media (max-width:380px){
+    .vibes button{font-size:12.5px;padding:9px 4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <span class="eyebrow"><i></i>Name dropper</span>
+      <button type="button" class="favbtn" id="openFav" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.7 13a5 5 0 0 1 7.1-7.1l.2.2.2-.2A5 5 0 0 1 19.3 13L12 20.4Z"/></svg>
+        Shortlist <span class="count" id="favCount">0</span>
+      </button>
+    </div>
+    <h1>Random Team <span class="hl">Name</span> Generator</h1>
+    <p class="sub">Pick a theme and a vibe, hit generate, and keep the names that land. Copy one in a tap — no login, no server, remembers your shortlist in this browser.</p>
+  </header>
+
+  <section class="panel" aria-label="Generator settings">
+    <div class="block">
+      <div class="btitle">Theme</div>
+      <div class="chips" id="themeChips"></div>
+      <div class="custom" id="customWrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <input id="customTheme" type="text" maxlength="48" autocomplete="off" aria-label="Custom theme"
+               placeholder="Or type your own theme — Anime, Robotics, Monsoon… (commas for more words)">
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="btitle">Vibe</div>
+      <div class="vibes" id="vibes" role="group" aria-label="Vibe"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="eventInput">Event context <span>(optional)</span></label>
+        <input id="eventInput" type="text" list="eventList" maxlength="48" autocomplete="off" placeholder="Hackathon, Quiz, Intramural Sports">
+        <datalist id="eventList">
+          <option value="Hackathon"></option>
+          <option value="Quiz"></option>
+          <option value="Intramural Sports"></option>
+          <option value="Case Competition"></option>
+          <option value="Robotics Meet"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="sizeInput">Team size <span>(optional)</span></label>
+        <input id="sizeInput" type="number" inputmode="numeric" min="1" max="99" step="1" autocomplete="off" placeholder="e.g. 4">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="genBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 7 8-7 8M12 4l7 8-7 8"/></svg>
+        Generate Names
+      </button>
+      <button type="button" class="btn" id="shuffleBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l3.5 5M3 17h4l3.5-5M21 7h-3.5L14 12M21 17h-3.5L14 12M21 7l-2-2M21 7l-2 2M21 17l-2-2M21 17l-2 2"/></svg>
+        Shuffle / Regenerate
+      </button>
+    </div>
+  </section>
+
+  <section class="output" aria-label="Generated names">
+    <div class="output-head">
+      <span class="summary" id="summary">Ready when you are</span>
+    </div>
+    <div class="grid" id="grid" aria-live="polite" aria-busy="false"></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Shortlist <span class="count" id="favCount2">0</span></h2>
+    <button type="button" class="closebtn" id="closeFav" aria-label="Close shortlist">×</button>
+  </div>
+  <div class="favlist" id="favList"></div>
+  <div class="drawer-foot">
+    <button type="button" class="clearfav" id="clearFav">Clear Favorites</button>
+    <span class="hint">Saved in this browser only</span>
+  </div>
+</aside>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     Word banks
+     ============================================================ */
+  var THEMES = {
+    tech: {
+      name:'Tech', accent:'#4B36FF', soft:'#EDEBFF',
+      nouns:['Kernel','Cache','Packet','Byte','Loop','Thread','Stack','Proxy','Syntax','Pulse','Cipher','Vector'],
+      smartAdj:['Quiet','Prime','Lateral','Async','Silent','Zero-Day','Rapid','Sharp','Odd','Wired'],
+      suffixes:['Protocol','Collective','Syndicate','Labs','Unit','Council','Club','Works'],
+      fierceAdj:['Rogue','Savage','Titan','Blazing','Iron','Merciless','Hyper','Blackout'],
+      fierceNouns:['Pack','Vipers','Wolves','Squadron','Strikers','Titans','Circuit','Rebels'],
+      minimal:['Null','Flux','Vector','Static','Kernel','Ping','Sync','Mode','Stack','Query'],
+      puns:['Ctrl+Alt+Defeat','Byte Me','404: Team Not Found','Git Off My Lawn','Cache Me If You Can',
+            'Syntax Error Squad','Null and Void','Ctrl+S for Success','The Bug Squashers','Firewall & Forget',
+            'Mildly Stacked','Runtime Rascals'],
+      mascots:['💻','⚡','🧠','🔧','💾','🛜']
+    },
+    space: {
+      name:'Space', accent:'#0E6BA8', soft:'#E3F3FB',
+      nouns:['Orbit','Nova','Comet','Quasar','Pulsar','Nebula','Astra','Lunar','Meteor','Photon','Eclipse','Cosmos'],
+      smartAdj:['Cosmic','Lunar','Silent','Distant','Hidden','Orbital','Stellar','Zero-G','Quiet','Polar'],
+      suffixes:['Consortium','Fleet','Frontier','Collective','Cadets','Program','Union','Society'],
+      fierceAdj:['Solar','Blazing','Thundering','Rogue','Cosmic','Dark','Nova','Apex'],
+      fierceNouns:['Comets','Raiders','Voyagers','Titans','Storm','Legion','Vanguard','Meteors'],
+      minimal:['Astra','Orbit','Nova','Pulse','Lumen','Vega','Lyra','Zenith','Apex','Echo'],
+      puns:['Pluto Is Still a Planet','Houston, We Have a Team','Space Cadets','The Mildly Comets','Planet B',
+            'Spaced Out','Intergalactic Bye','Astronom-nom-nom','Warp Speed, Not Too Fast','Moonlighting',
+            'Mars Attacks the Deadline','Nebula Nine-to-Five'],
+      mascots:['🚀','🪐','🌙','⭐','☄️','🛰️']
+    },
+    food: {
+      name:'Food', accent:'#F26B1D', soft:'#FFEEE1',
+      nouns:['Dosa','Samosa','Masala','Paneer','Momos','Chai','Biryani','Ramen','Taco','Waffle','Mango','Pretzel'],
+      smartAdj:['Crispy','Slow-Cooked','Extra Spicy','Tangy','Golden','Flamin','Secret','Smoky','Double','Toasted'],
+      suffixes:['Kitchen','Collective','Cart','Club','Crew','Society','Diner','Bistro'],
+      fierceAdj:['Burner','Blazing','Savage','Smoky','Nuclear','Molten','Red-Hot','Raging'],
+      fierceNouns:['Peppers','Masala','Grillers','Squad','Chilli','Rollers','Tycoons','Flames'],
+      minimal:['Bite','Chai','Sriracha','Ghee','Crumb','Roti','Umami','Zest','Basil','Dum'],
+      puns:['Biryani & Beyond','Naan-Stop Winners','The Rolling Scones','Dosa Best','Too Much Dal','Chai Harder',
+            'Butter Late Than Never','Paneer Pressure','Momo Influence','Nacho Average Team','Pasta La Vista',
+            'Fries Before Guys'],
+      mascots:['🌮','🍕','🥟','🍜','🌶️','🧋']
+    },
+    gaming: {
+      name:'Gaming', accent:'#E5347E', soft:'#FDE6F1',
+      nouns:['Respawn','Loot','Quest','Combo','Glitch','Pixel','Arcade','Raid','Boss','Joystick','Checkpoint','Lobby'],
+      smartAdj:['Lag-Free','Critical','Stealth','Rapid','Solo','Endgame','Rogue','Glitched','Pixel','Turbo'],
+      suffixes:['Guild','Clan','Squad','Lobby','Collective','Server','Arcade','Alliance'],
+      fierceAdj:['Rage','Boss-Level','Nitro','Savage','Apex','Overtime','Turbo','Reaper'],
+      fierceNouns:['Raiders','Legion','Strikers','Vipers','Titans','Nomads','Havoc','Squad'],
+      minimal:['Respawn','Glitch','Nova','Pixel','Loot','Zero','Camp','Ace','Rift','Loop'],
+      puns:['Ctrl+Alt+Defeat','Respawn and Win','NPC Energy','Checkpoint Charlie','GG Squared','The Loadouts',
+            'Lagging Legends','Spawn Point','Frag and Friends','Joystick Junkies','Press F to Win','Squad Goals'],
+      mascots:['🎮','🕹️','👾','🎯','⚔️','🏆']
+    },
+    sports: {
+      name:'Sports', accent:'#0E9F6E', soft:'#E0F5EB',
+      nouns:['Striker','Sprint','Ace','Rally','Hurdle','Dunk','Spike','Relay','Tackle','Goal','Slam','Volley'],
+      smartAdj:['Fast','Clutch','Silent','Relentless','Sudden-Death','Overtime','Peak','Steady','Quick','Bold'],
+      suffixes:['XI','Squad','Club','Unit','Crew','Alliance','Athletic','Union'],
+      fierceAdj:['Iron','Savage','Relentless','Blazing','Apex','Bull','Storm','Thunder'],
+      fierceNouns:['Strikers','Titans','Falcons','Wolves','Sprinters','Raiders','Vipers','Panthers'],
+      minimal:['Ace','Volley','Sprint','Match','Point','Rally','Net','Stride','Hustle','Relay'],
+      puns:['Nothing to Lose But the Ball','The Benchwarmers','Sweat Equity','Goal-getters','Hurdles & Hustle',
+            'The Offside Traps','Dunk and Disorderly','Net Gains','Rally Good Show','Reward for Effort',
+            'Field of Memes','Sprint It Like You Mean It'],
+      mascots:['🏆','⚽','🏏','🏸','🏀','🚴']
+    },
+    retro: {
+      name:'Retro', accent:'#C68419', soft:'#FCF0D8',
+      nouns:['Cassette','Vinyl','Floppy','Synth','Boombox','Mixtape','Pager','CRT','Dial-Up','Laser','Modem','Beep'],
+      smartAdj:['Analog','Deluxe','Neon','Midnight','Vintage','Low-Fi','Static','Velvet','Chrome','Retro'],
+      suffixes:['Cassettes','Club','Arcade','Society','Boutique','Union','Collective','Diner'],
+      fierceAdj:['Neon','Turbo','Chrome','Atomic','Hotwired','Midnight','Laser','Riot'],
+      fierceNouns:['Racers','Arcade','Rebels','Cassettes','Circuits','Ghosts','Rockets','Squad'],
+      minimal:['Analog','Neon','Beep','Floppy','Synth','Modem','Pixel','VHS','Tape','Retro'],
+      puns:['Cassette Beasts','1999 Called','Dial-Up and Chill','Floppy Disks','Deal With It 2.0','The Fine Print',
+            'Synth Happens','Chrome Dome','Boombox Billionaires','Pager Fanta','VHS and Tell','Rewind the Win'],
+      mascots:['📼','🕹️','📟','📻','💿','☎️']
+    }
+  };
+
+  var THEME_ORDER = ['tech','space','food','gaming','sports','retro'];
+  var VIBES = [
+    {id:'clever', label:'Clever'},
+    {id:'punny', label:'Punny'},
+    {id:'fierce', label:'Fierce'},
+    {id:'minimal', label:'Minimalist'}
+  ];
+  var VIBE_LABEL = {clever:'Clever', punny:'Punny', fierce:'Fierce', minimal:'Minimalist'};
+
+  var STORE_KEY = 'team-name-generator-v1';
+  var CARD_COUNT = 8;
+
+  var state = {
+    theme:'tech',
+    customTheme:'',
+    vibe:'clever',
+    event:'',
+    size:'',
+    favorites:[]
+  };
+
+  var lastNames = [];
+  var busy = false;
+  var pending = false;
+  var genTimer = null;
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  var $ = function(id){ return document.getElementById(id); };
+  var grid = $('grid');
+  var summaryEl = $('summary');
+  var themeChips = $('themeChips');
+  var vibesEl = $('vibes');
+  var customInput = $('customTheme');
+  var customWrap = $('customWrap');
+  var eventInput = $('eventInput');
+  var sizeInput = $('sizeInput');
+  var genBtn = $('genBtn');
+  var shuffleBtn = $('shuffleBtn');
+  var favCount = $('favCount');
+  var favCount2 = $('favCount2');
+  var openFav = $('openFav');
+  var closeFav = $('closeFav');
+  var drawer = $('drawer');
+  var scrim = $('scrim');
+  var favList = $('favList');
+  var clearFav = $('clearFav');
+  var liveEl = $('live');
+
+  var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.7 13a5 5 0 0 1 7.1-7.1l.2.2.2-.2A5 5 0 0 1 19.3 13L12 20.4Z"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+  /* ============================================================
+     Helpers
+     ============================================================ */
+  function cap(word){
+    if(!word) return word;
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function announce(msg){
+    liveEl.textContent = '';
+    setTimeout(function(){ liveEl.textContent = msg; }, 30);
+  }
+  function hashStr(s){
+    var h = 0;
+    for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+    return h;
+  }
+
+  /* ============================================================
+     Theme builder (preset or custom)
+     ============================================================ */
+  function buildCustomTheme(raw){
+    var words = raw.split(',').map(function(w){ return w.trim().replace(/\s+/g, ' '); })
+      .filter(Boolean).slice(0, 4).map(function(w){ return cap(w.slice(0, 22)); });
+    if(!words.length) words = ['Squad'];
+
+    var palette = THEME_ORDER.map(function(k){ return {accent:THEMES[k].accent, soft:THEMES[k].soft}; });
+    var pickCol = palette[hashStr(raw) % palette.length];
+    var w0 = words[0];
+
+    var punTemplates = [
+      'Too {W} to Quit', '{W} Me Maybe', 'Certified {W}', 'The {W} Chronicles', 'Absolutely {W}',
+      '{W} & Chill', 'Ctrl+Alt+{W}', 'Zero to {W}', '{W}, But Faster', 'Send {W}'
+    ];
+    var puns = punTemplates.map(function(t, i){ return t.replace('{W}', words[i % words.length]); });
+
+    var genericNouns = ['Squad','Crew'];
+    var extraMinimal = ['Zero','Flux','Apex','Echo','Pulse','Prime','Nova'];
+
+    return {
+      name:'Custom', accent:pickCol.accent, soft:pickCol.soft, isCustom:true,
+      nouns: words.concat(genericNouns),
+      smartAdj:['Silent','Rapid','Prime','Sharp','Velvet','Lateral','Odd','Golden','Cosmic','Static'],
+      suffixes:['Collective','Society','Club','Unit','Project','Crew','Circle','Gang'],
+      fierceAdj:['Savage','Iron','Blazing','Apex','Rogue','Thunder','Wild','Merciless'],
+      fierceNouns: words.concat(['Titans','Wolves','Squad']),
+      minimal: words.concat(extraMinimal),
+      puns: puns.length >= 8 ? puns : ['Absolutely ' + w0, 'Certified ' + w0],
+      mascots:['✨','🔥','🎯','💥','🏅','🌟','⚡','🧩']
+    };
+  }
+
+  function activeTheme(){
+    var raw = (state.customTheme || '').trim();
+    if(raw) return buildCustomTheme(raw);
+    return THEMES[state.theme] || THEMES.tech;
+  }
+
+  /* ============================================================
+     Name pool per theme + vibe
+     ============================================================ */
+  function poolFor(theme, vibe){
+    var set = {};
+    var out = [];
+    function add(s){
+      s = String(s || '').replace(/\s+/g, ' ').trim();
+      if(!s || s.length > 34) return;
+      if(set[s]) return;
+      set[s] = true; out.push(s);
+    }
+    var i, j;
+
+    if(vibe === 'punny'){
+      (theme.puns || []).forEach(add);
+      return out;
+    }
+    if(vibe === 'minimal'){
+      (theme.minimal || []).forEach(add);
+      if(!theme.isCustom) (theme.nouns || []).forEach(add);
+      return out;
+    }
+    if(vibe === 'clever'){
+      for(i = 0; i < theme.smartAdj.length; i++)
+        for(j = 0; j < theme.nouns.length; j++) add(theme.smartAdj[i] + ' ' + theme.nouns[j]);
+      for(i = 0; i < theme.nouns.length; i++)
+        for(j = 0; j < theme.suffixes.length; j++) add(theme.nouns[i] + ' ' + theme.suffixes[j]);
+      var ns = theme.nouns;
+      for(i = 0; i < Math.min(ns.length, 8); i++) add(ns[i] + ' & ' + ns[(i + 5) % ns.length]);
+      return out;
+    }
+    /* fierce */
+    for(i = 0; i < theme.fierceAdj.length; i++)
+      for(j = 0; j < theme.fierceNouns.length; j++) add(theme.fierceAdj[i] + ' ' + theme.fierceNouns[j]);
+    for(i = 0; i < theme.fierceAdj.length; i++)
+      for(j = 0; j < theme.nouns.length; j++) add(theme.fierceAdj[i] + ' ' + theme.nouns[j]);
+    if(!theme.isCustom) for(i = 0; i < theme.fierceNouns.length; i++) add('The ' + theme.fierceNouns[i]);
+    return out;
+  }
+
+  function pickNames(pool, count){
+    var prev = {};
+    lastNames.forEach(function(n){ prev[n] = true; });
+    var fresh = shuffle(pool.filter(function(n){ return !prev[n]; }));
+    var old = shuffle(pool.filter(function(n){ return prev[n]; }));
+    return fresh.concat(old).slice(0, count);
+  }
+
+  /* ============================================================
+     Taglines
+     ============================================================ */
+  function taglinePool(vibe, event, size){
+    var ev = (event || '').trim().slice(0, 40);
+    var n = parseInt(size, 10);
+    if(!isFinite(n) || n < 1) n = 0;
+    var people = n === 1 ? '1 person' : (n ? n + ' people' : '');
+
+    var base;
+    var ctx = [];
+
+    if(vibe === 'clever'){
+      base = [
+        function(){ return 'Understated, overprepared.'; },
+        function(){ return 'Quietly taking notes.'; },
+        function(){ return 'Sharper than it looks.'; },
+        function(){ return 'The thinking team.'; },
+        function(){ return 'Sleeps in spreadsheets.'; },
+        function(e){ return 'Mascot idea: a ' + e + ' with a clipboard.'; },
+        function(){ return 'Reads the rules. Then wins.'; },
+        function(){ return 'Politely brilliant.'; }
+      ];
+      if(ev) ctx.push(function(){ return 'Built for ' + ev + ', zero filler.'; });
+      if(n) ctx.push(function(){ return people + ', one very neat plan.'; });
+      if(ev && n) ctx.push(function(){ return people + ', one whiteboard — ' + ev + ' ready.'; });
+    } else if(vibe === 'fierce'){
+      base = [
+        function(){ return 'Hits first, explains later.'; },
+        function(){ return 'Show up loud, leave with the trophy.'; },
+        function(){ return 'Built to outlast overtime.'; },
+        function(){ return 'No excuses, just results.'; },
+        function(e){ return 'Mascot idea: a ' + e + ' that growls.'; },
+        function(){ return 'Turns up hungry.'; },
+        function(){ return 'Loud, fast, hard to beat.'; },
+        function(){ return 'Front of the queue. That is the whole plan.'; }
+      ];
+      if(ev) ctx.push(function(){ return ev + ' is ours.'; });
+      if(n) ctx.push(function(){ return n + ' strong, zero mercy.'; });
+      if(ev && n) ctx.push(function(){ return n + ' strong — ' + ev + ' is ours.'; });
+    } else if(vibe === 'punny'){
+      base = [
+        function(){ return 'Bringing questionable ideas to a serious event.'; },
+        function(){ return 'Our plan: chaos, then victory.'; },
+        function(){ return 'Here for the snacks and the trophy.'; },
+        function(){ return 'Technically a team, mostly good vibes.'; },
+        function(e){ return 'Mascot idea: a ' + e + ' in sunglasses.'; },
+        function(){ return 'Winged it, still won.'; },
+        function(){ return 'We peaked in the group chat.'; },
+        function(){ return 'Trust the process. Or do not.'; }
+      ];
+      if(ev) ctx.push(function(){ return 'Ask us about our ' + ev + ' strategy. Please.'; });
+      if(n) ctx.push(function(){ return people + ', zero of them prepared.'; });
+      if(ev && n) ctx.push(function(){ return people + ', one ' + ev + ' — what could go wrong?'; });
+    } else {
+      base = [
+        function(){ return 'Less talk. More doing.'; },
+        function(){ return 'Quiet, sharp, gone.'; },
+        function(){ return 'No hype needed.'; },
+        function(){ return 'One word. All the point.'; },
+        function(e){ return 'Mascot idea: ' + e + '.'; },
+        function(){ return 'Brief. Effective.'; },
+        function(){ return 'Simple on purpose.'; },
+        function(){ return 'Just the work.'; }
+      ];
+      if(ev) ctx.push(function(){ return ev + '. That is it.'; });
+      if(n) ctx.push(function(){ return people + '. One name.'; });
+      if(ev && n) ctx.push(function(){ return ev + '. ' + people + '. One name.'; });
+    }
+    return base.concat(ctx);
+  }
+
+  /* ============================================================
+     Favorites
+     ============================================================ */
+  function isFav(name){
+    return state.favorites.some(function(f){ return f.name === name; });
+  }
+  function toggleFav(item){
+    var idx = -1;
+    for(var i = 0; i < state.favorites.length; i++){
+      if(state.favorites[i].name === item.name){ idx = i; break; }
+    }
+    if(idx >= 0){
+      state.favorites.splice(idx, 1);
+      announce(item.name + ' removed from shortlist');
+    } else {
+      state.favorites.unshift(item);
+      announce(item.name + ' saved to shortlist');
+    }
+    save();
+    syncFavUI();
+  }
+  function syncFavUI(){
+    var n = state.favorites.length;
+    favCount.textContent = n;
+    favCount2.textContent = n;
+    clearFav.disabled = n === 0;
+    document.querySelectorAll('.heart').forEach(function(h){
+      setHeart(h, isFav(h.dataset.name));
+    });
+    renderFavorites();
+  }
+  function setHeart(btn, on){
+    var name = btn.dataset.name;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', (on ? 'Remove ' + name + ' from shortlist' : 'Save ' + name + ' to shortlist'));
+  }
+
+  function renderFavorites(){
+    favList.innerHTML = '';
+    if(!state.favorites.length){
+      var empty = document.createElement('div');
+      empty.className = 'fav-empty';
+      var big = document.createElement('span'); big.className = 'big'; big.textContent = '♡';
+      var p1 = document.createElement('div'); p1.textContent = 'No saved names yet.';
+      var p2 = document.createElement('div'); p2.textContent = 'Tap the heart on any name to keep it here across regenerations.';
+      empty.appendChild(big); empty.appendChild(p1); empty.appendChild(p2);
+      favList.appendChild(empty);
+      return;
+    }
+    state.favorites.forEach(function(item){
+      var row = document.createElement('div');
+      row.className = 'fav-row';
+
+      var badge = document.createElement('span');
+      badge.className = 'emoji-badge sm';
+      badge.style.background = item.soft || '#EDEBFF';
+      badge.textContent = item.emoji;
+      badge.setAttribute('aria-hidden', 'true');
+
+      var info = document.createElement('div');
+      info.className = 'fav-info';
+      var nm = document.createElement('div'); nm.className = 'fav-name'; nm.textContent = item.name;
+      var tg = document.createElement('div'); tg.className = 'fav-tag'; tg.textContent = item.tagline;
+      info.appendChild(nm); info.appendChild(tg);
+
+      var copyB = document.createElement('button');
+      copyB.type = 'button'; copyB.className = 'icon-btn';
+      copyB.innerHTML = ICON_COPY;
+      copyB.setAttribute('aria-label', 'Copy ' + item.name);
+      copyB.addEventListener('click', function(){ doCopy(copyB, item.name); });
+
+      var rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'icon-btn rm';
+      rm.innerHTML = ICON_HEART;
+      rm.setAttribute('aria-label', 'Remove ' + item.name + ' from shortlist');
+      rm.addEventListener('click', function(){ toggleFav(item); });
+
+      row.appendChild(badge); row.appendChild(info); row.appendChild(copyB); row.appendChild(rm);
+      favList.appendChild(row);
+    });
+  }
+
+  function openDrawer(){
+    drawer.inert = false;
+    drawer.classList.add('open');
+    scrim.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    closeFav.focus();
+  }
+  function closeDrawer(){
+    drawer.classList.remove('open');
+    scrim.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.inert = true;
+    document.body.classList.remove('no-scroll');
+    openFav.focus();
+  }
+
+  /* ============================================================
+     Copy
+     ============================================================ */
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  function doCopy(btn, text){
+    copyText(text).then(function(ok){
+      if(!ok){ announce('Could not copy — long-press the name to copy it'); return; }
+      announce('Copied ' + text);
+      var isIcon = btn.classList.contains('icon-btn');
+      if(!isIcon && !btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+      clearTimeout(btn._copyTimer);
+      if(isIcon){
+        btn.innerHTML = ICON_CHECK;
+        btn.classList.add('copied');
+        btn._copyTimer = setTimeout(function(){
+          btn.innerHTML = ICON_COPY; btn.classList.remove('copied');
+        }, 1400);
+      } else {
+        btn.innerHTML = ICON_CHECK + '<span>Copied!</span>';
+        btn.classList.add('copied');
+        btn._copyTimer = setTimeout(function(){
+          btn.innerHTML = btn.dataset.orig; btn.classList.remove('copied');
+        }, 1400);
+      }
+    });
+  }
+
+  /* ============================================================
+     Rendering
+     ============================================================ */
+  function showSkeleton(count){
+    grid.innerHTML = '';
+    grid.setAttribute('aria-busy', 'true');
+    for(var i = 0; i < count; i++){
+      var el = document.createElement('div');
+      el.className = 'sk-card';
+      el.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<div class="sk badge"></div><div class="sk" style="width:36px;height:36px;border-radius:50%"></div>' +
+        '</div>' +
+        '<div class="sk title"></div>' +
+        '<div class="sk tag"></div>' +
+        '<div class="sk tag short"></div>' +
+        '<div class="sk btn"></div>';
+      el.setAttribute('aria-hidden', 'true');
+      grid.appendChild(el);
+    }
+    summaryEl.textContent = 'Picking names…';
+  }
+
+  function buildCard(item, index){
+    var card = document.createElement('article');
+    card.className = 'namecard';
+    card.style.setProperty('--accent', item.accent);
+    card.style.setProperty('--soft', item.soft);
+    card.style.animationDelay = (index * 40) + 'ms';
+
+    var top = document.createElement('div');
+    top.className = 'card-top';
+
+    var badge = document.createElement('span');
+    badge.className = 'emoji-badge';
+    badge.textContent = item.emoji;
+    badge.setAttribute('aria-hidden', 'true');
+
+    var heart = document.createElement('button');
+    heart.type = 'button';
+    heart.className = 'heart';
+    heart.dataset.name = item.name;
+    heart.innerHTML = ICON_HEART;
+    setHeart(heart, isFav(item.name));
+    heart.addEventListener('click', function(){ toggleFav(item); });
+
+    top.appendChild(badge); top.appendChild(heart);
+
+    var name = document.createElement('h3');
+    name.className = 'name';
+    name.textContent = item.name;
+
+    var tag = document.createElement('p');
+    tag.className = 'tag';
+    tag.textContent = item.tagline;
+
+    var foot = document.createElement('div');
+    foot.className = 'card-foot';
+    var copyB = document.createElement('button');
+    copyB.type = 'button';
+    copyB.className = 'copy';
+    copyB.innerHTML = ICON_COPY + '<span>Copy</span>';
+    copyB.setAttribute('aria-label', 'Copy ' + item.name);
+    copyB.addEventListener('click', function(){ doCopy(copyB, item.name); });
+    foot.appendChild(copyB);
+
+    card.appendChild(top);
+    card.appendChild(name);
+    card.appendChild(tag);
+    card.appendChild(foot);
+    return card;
+  }
+
+  function doRender(){
+    var theme = activeTheme();
+    var vibe = state.vibe;
+    var pool = poolFor(theme, vibe);
+    var names = pickNames(pool, CARD_COUNT);
+    lastNames = names;
+
+    var mascots = shuffle(theme.mascots);
+    var tags = shuffle(taglinePool(vibe, state.event, state.size));
+
+    grid.innerHTML = '';
+    grid.setAttribute('aria-busy', 'false');
+
+    names.forEach(function(n, i){
+      var item = {
+        name: n,
+        tagline: tags[i % tags.length](mascots[i % mascots.length]),
+        emoji: mascots[i % mascots.length],
+        accent: theme.accent,
+        soft: theme.soft
+      };
+      grid.appendChild(buildCard(item, i));
+    });
+
+    var label = (state.customTheme || '').trim() ? 'Custom' : theme.name;
+    summaryEl.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = CARD_COUNT + ' names';
+    summaryEl.appendChild(b);
+    summaryEl.appendChild(document.createTextNode(' · ' + label + ' · ' + VIBE_LABEL[vibe]));
+    announce(CARD_COUNT + ' new ' + label + ' names generated');
+  }
+
+  function setBusyUI(on){
+    genBtn.disabled = on;
+    shuffleBtn.disabled = on;
+  }
+
+  function requestGenerate(){
+    if(busy){ pending = true; return; }
+    busy = true;
+    setBusyUI(true);
+    showSkeleton(CARD_COUNT);
+    clearTimeout(genTimer);
+    genTimer = setTimeout(function(){
+      busy = false;
+      if(pending){ pending = false; requestGenerate(); return; }
+      doRender();
+      setBusyUI(false);
+    }, 560);
+  }
+
+  /* ============================================================
+     Persistence
+     ============================================================ */
+  function save(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){ /* ignore */ }
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var s = JSON.parse(raw);
+      if(!s || typeof s !== 'object') return;
+      if(typeof s.theme === 'string' && THEMES[s.theme]) state.theme = s.theme;
+      if(typeof s.customTheme === 'string') state.customTheme = s.customTheme.slice(0, 48);
+      if(typeof s.vibe === 'string' && VIBE_LABEL[s.vibe]) state.vibe = s.vibe;
+      if(typeof s.event === 'string') state.event = s.event.slice(0, 48);
+      if(s.size !== undefined && s.size !== null) state.size = String(s.size);
+      if(Array.isArray(s.favorites)){
+        state.favorites = s.favorites.filter(function(f){
+          return f && typeof f.name === 'string' && f.name.length;
+        }).slice(0, 60).map(function(f){
+          return {
+            name: String(f.name).slice(0, 80),
+            tagline: String(f.tagline || '').slice(0, 120),
+            emoji: String(f.emoji || '⭐').slice(0, 8),
+            accent: f.accent || '#4B36FF',
+            soft: f.soft || '#EDEBFF'
+          };
+        });
+      }
+    } catch(e){ /* ignore corrupt state */ }
+  }
+
+  /* ============================================================
+     Controls
+     ============================================================ */
+  function buildThemeChips(){
+    themeChips.innerHTML = '';
+    THEME_ORDER.forEach(function(key){
+      var t = THEMES[key];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.theme = key;
+      b.setAttribute('aria-pressed', 'false');
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = t.accent;
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(t.name));
+      b.addEventListener('click', function(){
+        state.theme = key;
+        state.customTheme = '';
+        customInput.value = '';
+        save();
+        syncControls();
+        requestGenerate();
+      });
+      themeChips.appendChild(b);
+    });
+  }
+
+  function buildVibes(){
+    vibesEl.innerHTML = '';
+    VIBES.forEach(function(v){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = v.label;
+      b.dataset.vibe = v.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function(){
+        state.vibe = v.id;
+        save();
+        syncControls();
+        requestGenerate();
+      });
+      vibesEl.appendChild(b);
+    });
+  }
+
+  function syncControls(){
+    var custom = (state.customTheme || '').trim().length > 0;
+    themeChips.querySelectorAll('.chip').forEach(function(b){
+      b.setAttribute('aria-pressed', (!custom && b.dataset.theme === state.theme) ? 'true' : 'false');
+    });
+    customWrap.classList.toggle('active', custom);
+    vibesEl.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.vibe === state.vibe ? 'true' : 'false');
+    });
+  }
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init(){
+    load();
+    buildThemeChips();
+    buildVibes();
+
+    customInput.value = state.customTheme;
+    eventInput.value = state.event;
+    sizeInput.value = state.size;
+    syncControls();
+
+    genBtn.addEventListener('click', function(){ requestGenerate(); });
+    shuffleBtn.addEventListener('click', function(){ requestGenerate(); });
+
+    var customTimer = null;
+    customInput.addEventListener('input', function(){
+      state.customTheme = customInput.value;
+      save();
+      syncControls();
+      clearTimeout(customTimer);
+      customTimer = setTimeout(function(){ requestGenerate(); }, 650);
+    });
+
+    eventInput.addEventListener('input', function(){
+      state.event = eventInput.value;
+      save();
+    });
+    sizeInput.addEventListener('input', function(){
+      state.size = sizeInput.value;
+      save();
+    });
+
+    openFav.addEventListener('click', openDrawer);
+    closeFav.addEventListener('click', closeDrawer);
+    scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+    });
+
+    clearFav.addEventListener('click', function(){
+      if(!state.favorites.length) return;
+      state.favorites = [];
+      save();
+      syncFavUI();
+      announce('Shortlist cleared');
+    });
+
+    syncFavUI();
+    renderFavorites();
+    requestGenerate();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
